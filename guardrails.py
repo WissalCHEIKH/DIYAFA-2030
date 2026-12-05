@@ -21,7 +21,7 @@ def _last_user_text(inp):
             return c if isinstance(c, str) else str(c)
     return ""
 
-@input_guardrail
+@input_guardrail(run_in_parallel=False)
 async def price_guardrail(ctx: RunContextWrapper[UserCtx], agent: Agent, inp) -> GuardrailFunctionOutput:
     text = _last_user_text(inp).lower()
     prices = [int(p.replace(" ", "")) for p in re.findall(r"(\d[\d ]{2,})\s*(?:dh|mad|dirham)", text)]
@@ -32,7 +32,7 @@ async def price_guardrail(ctx: RunContextWrapper[UserCtx], agent: Agent, inp) ->
 
 WOMEN_WORDS = ["100% femmes", "100 % femmes", "femmes uniquement", "mujeres", "women only", "only women"]
 
-@input_guardrail
+@input_guardrail(run_in_parallel=False)
 async def profile_guardrail(ctx: RunContextWrapper[UserCtx], agent: Agent, inp) -> GuardrailFunctionOutput:
     text = _last_user_text(inp).lower()
     wants_women_only = any(w in text for w in WOMEN_WORDS)
