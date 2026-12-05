@@ -17,6 +17,11 @@ def test_reservation_ok_et_total():
     r = db.book(dar_id("Dar Lalla Khadija"), "Lucía", "femme", 2, ["Repas maison", "Visite souk"])
     assert r["ok"] and r["total"] == 420 * 2 + 2 * 120
 
+def test_reservation_refuse_date_ou_duree_invalide():
+    did = dar_id("Dar Lalla Khadija")
+    assert not db.book(did, "Lucía", "femme", 0, [], checkin="2026-06-12")["ok"]
+    assert not db.book(did, "Lucía", "femme", 2, [], checkin="12-06-2026")["ok"]
+
 def test_profil_refuse():
     assert not db.book(dar_id("Dar Lalla Khadija"), "Marco", "homme", 2, [])["ok"]
 

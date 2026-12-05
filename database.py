@@ -62,7 +62,13 @@ def book(dar_id, guest, profile, nights, packs, pack_price=120, checkin="2026-06
     BEGIN IMMEDIATE pose un verrou d'écriture : si deux voyageurs cliquent en même temps,
     le second attend, puis voit que la chambre n'est plus libre."""
     from datetime import date, timedelta
-    checkout = (date.fromisoformat(checkin) + timedelta(days=nights)).isoformat()
+    try:
+        nights = int(nights)
+        if not 1 <= nights <= 30:
+            return {"ok": False, "error": "Le séjour doit durer entre 1 et 30 nuits."}
+        checkout = (date.fromisoformat(checkin) + timedelta(days=nights)).isoformat()
+    except (TypeError, ValueError):
+        return {"ok": False, "error": "Date d'arrivée invalide : utilisez le format AAAA-MM-JJ."}
     conn = get_conn()
     try:
         conn.execute("BEGIN IMMEDIATE")

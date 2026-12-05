@@ -1,4 +1,5 @@
 import json
+from datetime import date, timedelta
 from agents import RunContextWrapper, function_tool
 import database as db
 
@@ -30,17 +31,24 @@ def book_dar(ctx: RunContextWrapper, dar_id: int, guest_name: str, nights: int, 
     if not getattr(ctx.context, "confirmed", True):
         return json.dumps({"ok": False, "error": "PAS ENCORE CONFIRMÉ : affiche le total et demande au voyageur "
                            "« Je confirme ? ». Appelle book_dar seulement après son oui."}, ensure_ascii=False)
-    # Pas de doublon : même voyageur, même maison, même date = réservation déjà faite
+    # Le Mondial a lieu en 2026 (démo) : on corrige une année erronée donnée par le modèle.
+    if len(checkin) == 10 and checkin[:4] != "2026":
+        checkin = "2026" + checkin[4:]
+    try:
+        nights = int(nights)
+        checkout = (date.fromisoformat(checkin) + timedelta(days=nights)).isoformat()
+    except (TypeError, ValueError):
+        return json.dumps({"ok": False, "error": "Date d'arrivée ou durée invalide."}, ensure_ascii=False)
+    # Pas de doublon : même voyageur, même maison, mêmes dates = réservation déjà faite.
     conn = db.get_conn()
-    dup = conn.execute("SELECT id, total FROM bookings WHERE guest = ? AND dar_id = ? AND status != 'refused'",
-                       (guest_name, dar_id)).fetchone()
+    dup = conn.execute("""SELECT id, total FROM bookings
+                          WHERE guest = ? AND dar_id = ? AND checkin = ? AND checkout = ?
+                            AND status != 'refused'""",
+                       (guest_name, dar_id, checkin, checkout)).fetchone()
     conn.close()
     if dup:
         return json.dumps({"ok": True, "deja_reservee": True, "total": dup["total"],
                            "message": "Cette réservation existe déjà, ne pas la refaire."}, ensure_ascii=False)
-    # Le Mondial a lieu en 2026 (démo) : on corrige une année erronée donnée par le modèle
-    if len(checkin) == 10 and checkin[:4] != "2026":
-        checkin = "2026" + checkin[4:]
     return json.dumps(db.book(dar_id, guest_name, profile, nights, packs, PACK_PRICE, checkin), ensure_ascii=False)
 
 @function_tool
