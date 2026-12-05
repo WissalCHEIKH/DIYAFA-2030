@@ -6,8 +6,6 @@
 
 🔗 **Prototype interactif :** https://claude.ai/artifact/VBUsMZrUDwL2G7QyWn8jCW · 🎬 **Vidéo (1 min) :** _lien à ajouter_ · 📄 **Scénarios de démo :** [docs/DEMO.md](docs/DEMO.md)
 
-![Accueil DAR DIYAFA](docs/screenshots/accueil.png)
-
 DAR DIYAFA met en relation des voyageurs (supporters de la Coupe du monde 2030, touristes) avec des **familles marocaines vérifiées** qui accueillent chez elles, quand les hôtels sont complets. Des **agents OpenAI** guident chaque personne dans sa langue (Darija, français, anglais, espagnol), à l'écrit ou à la voix.
 
 ## Le problème
@@ -32,9 +30,11 @@ Côté hôte, il prépare chaque jour un **« À faire aujourd'hui »** : demand
 - Outil agent : `watch_for_me` (Agent Match) · logique : `save_watch`, `check_watches`, `host_brief` dans `database.py`
 
 ## Captures
-| Voyageuse : 2 maisons libres + explication | Réservation en une transaction | Hôte : inscription en Darija |
-|---|---|---|
-| ![](docs/screenshots/voyageuse-recherche.png) | ![](docs/screenshots/voyageuse-reservation.png) | ![](docs/screenshots/hote-inscription.png) |
+### Espace voyageur : maisons vérifiées, packs culturels et Rafiq dans sa langue
+![Espace voyageur](docs/screenshots/espace-voyageur.jpg)
+
+### Espace hôte : demandes, « À faire aujourd'hui », calendrier et revenus
+![Espace hôte](docs/screenshots/espace-hote.jpg)
 
 ## Technologies
 OpenAI Agents SDK (`openai-agents`) · modèle `gpt-4o-mini` · OpenAI audio (transcription + synthèse vocale) · Streamlit · FastAPI · SQLite · pandas · pytest · Codex (aide au développement, voir `AGENTS.md`)
