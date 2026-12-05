@@ -61,6 +61,8 @@ st.markdown("""<style>
 div[data-testid="stTextInput"] input { min-height:54px; border-radius:20px!important; border:1px solid #c8102e!important; font-size:15px!important; padding:0 20px!important; }
 div[data-testid="stAudioInput"] { min-height:54px; }
 div[data-testid="stAudioInput"] button { min-height:54px!important; min-width:58px!important; border-radius:15px!important; border-color:#6b5140!important; }
+div[data-testid="stAudioInput"] button svg { display:none!important; }
+div[data-testid="stAudioInput"] button::after { content:"🎙"; font-size:23px; line-height:1; }
 .st-key-send_traveler button, .st-key-send_host button { width:54px!important; min-width:54px!important; height:54px!important; min-height:54px!important; padding:0!important; border-radius:50%!important; font-size:22px!important; line-height:1!important; }
 .photo { position:relative; }
 .photo .dar-image { display:block; width:100%; height:100%; object-fit:cover; }
@@ -190,7 +192,7 @@ if (end) { let parent = end.parentElement; while (parent && parent.scrollHeight 
     st.markdown('<div class="rafiq-composer">', unsafe_allow_html=True)
     text_col, mic_col, send_col = st.columns([5.2, 1.15, .8])
     with text_col:
-        st.text_input("Message à Rafiq", placeholder="Écrivez à Rafiq…", label_visibility="collapsed",
+        st.text_input("Message à Rafiq", placeholder="✍️  Écrivez à Rafiq…", label_visibility="collapsed",
                       key="composer_"+space, on_change=queue_text, args=(space,))
     with mic_col:
         audio_key = "audio_"+space+"_"+str(st.session_state.audio_nonce[chat_key])
