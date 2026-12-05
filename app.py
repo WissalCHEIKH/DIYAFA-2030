@@ -24,6 +24,18 @@ DEMANDS = [
     {"id":"amira","i":"A","c":"#7654e8","name":"Amira Benali","country":"FR","meta":"Voyageuse seule · France · Demain · 3 nuits · Match de groupe · Rabat (train)","packs":"Hammam","total":"1 380 DH","msg":"Bonjour, est-ce que je peux arriver vers 15 h ?","ar":"السلام، واش نقدر نوصل مع الثلاثة؟"},
     {"id":"sofia","i":"S","c":"#087f53","name":"Sofia Rossi","country":"IT","meta":"Voyageuse seule · Italie · Samedi · 2 nuits · Huitième de finale","packs":"Repas maison · Hammam","total":"1 080 DH","msg":"Ciao! I would love to learn how to cook tajine with you.","ar":"السلام! بغيت نتعلم نطيب الطاجين معاك."},
 ]
+DAR_IMAGES = {
+    "Dar Lalla Khadija": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/2a/f8/95/74/caption.jpg?h=1800&s=1&w=1800",
+    "Dar Zineb": "https://a0.muscache.com/im/pictures/430dfd6c-5dc8-46ed-9050-bf5e32316359.jpg",
+    "Dar Bennani": "https://s-light.tiket.photos/t/01E25EBZS3W0FY9GTG6C42E1SE/t_htl-dskt/tix-hotel/images-web/2023/03/05/023e41e0-25a2-49be-bb36-1b1d254df54f-1677982481955-84b06ff19cfadbe83fcbe031b65f00c9.jpg",
+    "Dar Si Ahmed": "https://i.pinimg.com/originals/9e/65/36/9e6536c1d98896c07a6f5f5eaa9a1209.jpg",
+    "Dar Oudaya": "https://www.hotelsmarrakesh.org/data/Photos/OriginalPhoto/7032/703216/703216012/photo-riad-jardin-secret-marrakesh-1.JPEG",
+    "Dar Nour": "https://a0.muscache.com/im/pictures/hosting/Hosting-U3RheVN1cHBseUxpc3Rpbmc6OTg0MDY2NTk1MzAxMDc3OTAy/original/262feb14-25d4-4f9f-9d4d-f8efa3d0db14.jpeg",
+    "Riad Yasmine": "https://bynder.onthebeach.co.uk/cdn-cgi/image/width%3D1400%2Cquality%3D80%2Cfit%3Dcover%2Cformat%3Dauto/m/27dae022ddd538e8/original/Riad-Fes-Maya-Morocco-Fes-General-view-1.jpg",
+    "Dar Moulay": "https://substackcdn.com/image/fetch/%24s_%21zP7E%21%2Cf_auto%2Cq_auto%3Agood%2Cfl_progressive%3Asteep/https%3A/substack-post-media.s3.amazonaws.com/public/images/ea338508-294d-48bc-a44b-fe9ae754cf23_3024x4032.jpeg",
+    "Dar Fassia": "https://images.trvl-media.com/lodging/100000000/99620000/99610400/99610376/679bbde0.jpg?impolicy=resizecrop&ra=fill&rh=575&rw=575",
+    "Dar Chraibi": "https://www.darborj.com/assets/images/about/img_8083.jpg",
+}
 DEMOS_VOY = {
     "Trouver ma Dar": "Hotel completo en Casa. Busco una Dar 100% mujeres cerca del estadio para 2 noches.",
     "Coutumes": "How should my family prepare for the hammam and for visiting a mosque?",
@@ -49,6 +61,8 @@ st.markdown("""<style>
 div[data-testid="stTextInput"] input { min-height:54px; border-radius:15px!important; font-size:15px!important; padding:0 14px!important; }
 div[data-testid="stAudioInput"] { min-height:54px; }
 div[data-testid="stAudioInput"] button { min-height:54px!important; min-width:58px!important; border-radius:15px!important; border-color:#6b5140!important; }
+.photo { position:relative; }
+.photo .dar-image { display:block; width:100%; height:100%; object-fit:cover; }
 </style>""", unsafe_allow_html=True)
 
 for key, val in {"space":None,"trav_page":"Maisons","host_page":"Tableau de bord","selected_dar":None,"chats":{"voy":[],"hote":[]},"histories":{"voy":[],"hote":[]},"interests":[],"decisions":{},"audio_nonce":{"voy":0,"hote":0},"pending_text":{},"pending_audio":{}}.items():
@@ -108,7 +122,7 @@ def queue_audio(space):
         st.session_state.pending_audio[space] = (audio.getvalue(), audio.name or "voix.wav")
 
 def top(space):
-    nav = ["Parcours voyageur","Maisons","Mes réservations","Pourquoi DAR DIYAFA"] if space == "traveler" else ["Tableau de bord","Demandes","Ma maison","Messages","Pourquoi nous"]
+    nav = ["Maisons","Mes réservations","Pourquoi DAR DIYAFA"] if space == "traveler" else ["Tableau de bord","Demandes","Ma maison","Messages","Pourquoi nous"]
     current = st.session_state.trav_page if space == "traveler" else st.session_state.host_page
     st.markdown('<div class="dd-header"><div class="brand">'+RAFIQ.format(s=40)+'<span>DAR DIYAFA</span><small>دار الضيافة</small></div></div>', unsafe_allow_html=True)
     cols = st.columns([1]*len(nav)+[1.3,.65])
@@ -209,13 +223,15 @@ def stats(dars,bks):
 
 def dar_card(dar):
     packs=json.loads(dar.packs)
-    st.markdown('<div class="card"><div class="photo"><span class="tag" style="margin:9px;background:#4a5153">'+html.escape(dar.category)+'</span></div><div class="cardbody"><h3>'+html.escape(dar["name"])+'</h3><p class="muted">'+html.escape(dar.city)+' · '+html.escape(dar.district)+'</p>'+''.join('<span class="pill">'+html.escape(x)+'</span>' for x in packs[:2])+'<p class="price">'+str(dar.price)+' DH <small class="muted">/ nuit</small><span style="float:right;color:#49d99a;font-size:12px">'+str(dar.rooms_free)+' libres</span></p></div></div>',unsafe_allow_html=True)
+    image = html.escape(DAR_IMAGES.get(dar["name"], ""), quote=True)
+    st.markdown('<div class="card"><div class="photo"><img class="dar-image" src="'+image+'" alt="Photo de '+html.escape(dar["name"], quote=True)+'"><span class="tag" style="position:absolute;top:6px;left:6px;background:#4a5153">'+html.escape(dar.category)+'</span></div><div class="cardbody"><h3>'+html.escape(dar["name"])+'</h3><p class="muted">'+html.escape(dar.city)+' · '+html.escape(dar.district)+'</p>'+''.join('<span class="pill">'+html.escape(x)+'</span>' for x in packs[:2])+'<p class="price">'+str(dar.price)+' DH <small class="muted">/ nuit</small><span style="float:right;color:#49d99a;font-size:12px">'+str(dar.rooms_free)+' libres</span></p></div></div>',unsafe_allow_html=True)
     if st.button("Voir cette Dar",key="dar"+str(dar.id),use_container_width=True): st.session_state.selected_dar=int(dar.id);st.rerun()
 
 def detail(dars):
     did=st.session_state.selected_dar or int(dars.iloc[0].id); d=dars[dars.id==did].iloc[0]; packs=json.loads(d.packs)
     selected=st.multiselect("Packs culturels (+120 DH)",packs,default=packs[:1],key="packs"+str(d.id)); total=int(d.price)*2+120*len(selected)
-    st.markdown('<div class="card detail"><div class="photo"></div><h2>'+html.escape(d["name"])+'</h2><p class="muted">'+html.escape(d.city)+' · '+html.escape(d.district)+' · '+html.escape(d.host)+'</p><span class="pill">'+html.escape(d.category)+'</span> <span class="pill">✓ Identité vérifiée</span><ul><li>Langues : '+html.escape(d.languages)+'</li><li>Règles : '+html.escape(d.rules)+'</li><li>SOS 24h/24 · paiement versé après le séjour</li></ul><h3>Packs culturels (+120 DH)</h3>'+''.join('<div class="pack"><span>'+html.escape(p)+'</span><span>'+("✓" if p in selected else "")+'</span></div>' for p in packs)+'<p class="price" style="text-align:right">2 nuits + packs · '+str(total)+' DH</p></div>',unsafe_allow_html=True)
+    image = html.escape(DAR_IMAGES.get(d["name"], ""), quote=True)
+    st.markdown('<div class="card detail"><div class="photo"><img class="dar-image" src="'+image+'" alt="Photo de '+html.escape(d["name"], quote=True)+'"></div><h2>'+html.escape(d["name"])+'</h2><p class="muted">'+html.escape(d.city)+' · '+html.escape(d.district)+' · '+html.escape(d.host)+'</p><span class="pill">'+html.escape(d.category)+'</span> <span class="pill">✓ Identité vérifiée</span><ul><li>Langues : '+html.escape(d.languages)+'</li><li>Règles : '+html.escape(d.rules)+'</li><li>SOS 24h/24 · paiement versé après le séjour</li></ul><h3>Packs culturels (+120 DH)</h3>'+''.join('<div class="pack"><span>'+html.escape(p)+'</span><span>'+("✓" if p in selected else "")+'</span></div>' for p in packs)+'<p class="price" style="text-align:right">2 nuits + packs · '+str(total)+' DH</p></div>',unsafe_allow_html=True)
     if st.button("Réserver avec l’agent",key="book"+str(d.id),use_container_width=True):
         r=db.book(int(d.id),"Lucía","femme",2,selected,checkin="2026-06-12")
         if r["ok"]: st.success("Réservation créée chez "+r["dar"]+" · "+str(r["total"])+" DH");handle_message("Je viens de réserver "+d["name"]+" pour 2 nuits.","femme",False,"traveler")
