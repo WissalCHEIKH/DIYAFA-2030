@@ -10,6 +10,7 @@ class UserCtx:
     name: str
     profile: str      # "femme", "homme", "famille" ou "hote"
     interests: list = field(default_factory=list)   # mémoire des goûts (Agent Match)
+    confirmed: bool = False   # le dernier message du voyageur confirme-t-il la réservation ?
 
 def _last_user_text(inp):
     if isinstance(inp, str):

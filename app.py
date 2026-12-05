@@ -14,15 +14,70 @@ ZELLIGE = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
   "%3Crect width='28' height='14' fill='%230f6b45'/%3E%3Cpath d='M7 1L9 5L13 7L9 9L7 13L5 9L1 7L5 5Z' fill='%23f7f1e8'/%3E"
   "%3Cpath d='M21 1L23 5L27 7L23 9L21 13L19 9L15 7L19 5Z' fill='%23f2a516'/%3E%3C/svg%3E\")")
 st.markdown(f"""<style>
-.stApp {{ background:#f7f1e8; }}
-.dd-top {{ background:#b3122e; color:#fff; padding:14px 20px; border-radius:16px; display:flex; gap:14px; align-items:center;
-          position:relative; margin-bottom:18px; }}
-.dd-top:after {{ content:""; position:absolute; left:0; right:0; bottom:-8px; height:8px; background:{ZELLIGE}; background-size:28px 8px; }}
-.dd-top h1 {{ font-size:28px; margin:0; color:#fff; letter-spacing:.05em; }}
-.dd-top span {{ font-size:15px; opacity:.9; }}
-div[data-testid="stMetric"] {{ background:#fff; border:1px solid #e6dccf; border-radius:14px; padding:10px 14px; }}
-.stButton>button {{ border-radius:999px; }}
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Noto+Kufi+Arabic:wght@600&display=swap');
+html, body, .stApp, [class*="css"] {{ font-family: Rubik, system-ui, sans-serif; }}
+.stApp {{ background:#f7f1e8; color:#1d1a17; }}
+header[data-testid="stHeader"] {{ background:transparent; }}
+.block-container {{ padding-top:1.2rem; max-width:1400px; }}
+h1, h2, h3, h4, h5 {{ color:#1d1a17 !important; letter-spacing:0; }}
+label, .stMarkdown, .stCaption, p {{ color:#1d1a17; }}
+[data-testid="stCaptionContainer"] {{ color:#6b625a !important; }}
+/* Bandeau */
+.dd-top {{ background:#b3122e; color:#fff; padding:16px 22px; border-radius:18px; display:flex; gap:16px; align-items:center;
+          position:relative; margin-bottom:22px; box-shadow:0 6px 18px rgba(179,18,46,.18); }}
+.dd-top:after {{ content:""; position:absolute; left:0; right:0; bottom:-9px; height:9px; background:{ZELLIGE}; background-size:28px 9px; border-radius:0 0 6px 6px; }}
+.dd-top h1 {{ font-size:26px; margin:0; color:#fff !important; letter-spacing:.04em; }}
+.dd-top .ar {{ font-family:"Noto Kufi Arabic", Rubik, sans-serif; }}
+.dd-top span {{ font-size:15px; opacity:.92; }}
+/* Indicateurs */
+div[data-testid="stMetric"] {{ background:#fff; border:1px solid #e6dccf; border-radius:14px; padding:12px 16px; }}
+div[data-testid="stMetricLabel"] p {{ color:#6b625a !important; font-size:13px; }}
+div[data-testid="stMetricValue"] {{ color:#1d1a17 !important; font-weight:700; }}
+/* Boutons : rouge pour l'action principale, contour pour les autres */
+.stButton > button, .stFormSubmitButton > button {{ border-radius:999px; border:1.5px solid #e0d3c2; background:#fff; color:#1d1a17;
+          font-weight:500; min-height:42px; transition:all .15s; }}
+.stButton > button:hover {{ border-color:#b3122e; color:#b3122e; background:#fff7f8; }}
+.stFormSubmitButton > button, .stButton > button[kind="primary"] {{ background:#b3122e; color:#fff; border-color:#b3122e; }}
+.stFormSubmitButton > button:hover {{ background:#8e0d24; color:#fff; }}
+.stFormSubmitButton > button p, .stButton > button[kind="primary"] p {{ color:#fff !important; font-weight:600; }}
+/* Champs */
+[data-baseweb="select"] > div, .stTextInput input, .stNumberInput input {{ background:#fff !important; color:#1d1a17 !important;
+          border-color:#e0d3c2 !important; border-radius:10px !important; }}
+[data-baseweb="tag"] {{ background:#e3ecf7 !important; color:#1d4e89 !important; }}
+/* Conteneurs encadrés */
+div[data-testid="stVerticalBlockBorderWrapper"] {{ background:#fff; border-color:#e6dccf !important; border-radius:16px; }}
+/* Messages du chat */
+[data-testid="stChatMessage"] {{ background:#fff; border:1px solid #eee3d5; border-radius:14px; }}
+/* Cartes des maisons */
+.dar {{ background:#fff; border:1px solid #e6dccf; border-radius:16px; overflow:hidden; margin-bottom:14px; }}
+.dar .top {{ height:92px; margin:8px 8px 0; border-radius:999px 999px 0 0/80px 80px 0 0; position:relative; }}
+.dar .top:after {{ content:""; position:absolute; left:0; right:0; bottom:0; height:9px; background:{ZELLIGE}; background-size:18px 9px; }}
+.dar .cat {{ position:absolute; left:10px; top:10px; background:rgba(0,0,0,.55); color:#fff; font-size:12px; padding:3px 9px; border-radius:999px; }}
+.dar .km {{ position:absolute; right:10px; bottom:14px; background:#fff; color:#1d1a17; font-size:12px; padding:3px 9px; border-radius:999px; font-weight:500; }}
+.dar .b {{ padding:10px 14px 14px; }}
+.dar .n {{ font-weight:700; font-size:16px; color:#1d1a17; }}
+.dar .m {{ color:#6b625a; font-size:13px; margin:1px 0 6px; }}
+.dar .chip {{ display:inline-block; font-size:12px; padding:2px 9px; border-radius:999px; background:#e7f4ec; color:#0f6b45; margin:0 4px 4px 0; }}
+.dar .row {{ display:flex; justify-content:space-between; align-items:baseline; margin-top:6px; }}
+.dar .p {{ font-weight:700; font-size:17px; color:#1d1a17; }} .dar .p small {{ font-weight:400; color:#6b625a; font-size:12px; }}
+.dar .av {{ font-size:12.5px; font-weight:500; }}
 </style>""", unsafe_allow_html=True)
+
+CAT_COLORS = {"100% Femmes": ("#e9b9a0", "#b3122e"), "100% Hommes": ("#b7d3e6", "#2c6e9b"), "Famille": ("#cfe3d6", "#0f6b45")}
+
+def dar_card(d):
+    """Carte HTML d'une maison (arc marocain + bande zellige)."""
+    import html
+    c1, c2 = CAT_COLORS.get(d["category"], ("#f2c25c", "#b3122e"))
+    packs = "".join(f'<span class="chip">{html.escape(p)}</span>' for p in json.loads(d["packs"]))
+    free = int(d["rooms_free"])
+    av = (f'<span class="av" style="color:#0f6b45">{free} chambre{"s" if free > 1 else ""} libre{"s" if free > 1 else ""}</span>'
+          if free > 0 else '<span class="av" style="color:#b3122e">Complet</span>')
+    return (f'<div class="dar"><div class="top" style="background:linear-gradient(135deg,{c1},{c2})">'
+            f'<span class="cat">{html.escape(d["category"])}</span><span class="km">{str(d["km"]).replace(".", ",")} km du stade</span></div>'
+            f'<div class="b"><div class="n">{html.escape(d["name"])}</div>'
+            f'<div class="m">{html.escape(d["district"])}, {html.escape(d["city"])} · {html.escape(d["host"])} · {html.escape(d["languages"])}</div>'
+            f'{packs}<div class="row"><span class="p">{int(d["price"])} DH <small>/ nuit</small></span>{av}</div></div></div>')
 
 RAFIQ = """<svg viewBox="0 0 64 64" width="{s}" height="{s}"><circle cx="32" cy="32" r="32" fill="#0f6b45"/>
 <path d="M17 50 L32 27 L47 50 Z" fill="#cdb894"/><path d="M9 66 C11 50 19 42 32 42 C45 42 53 50 55 66 Z" fill="#efe3c8"/>
@@ -49,7 +104,7 @@ DEMOS_HOTE = {
 }
 
 # ---------- 1. Qui êtes-vous ? ----------
-st.markdown('<div class="dd-top">' + RAFIQ.format(s=54) + '<div><h1>DAR DIYAFA · دار الضيافة</h1>'
+st.markdown('<div class="dd-top">' + RAFIQ.format(s=54) + '<div><h1>DAR DIYAFA · <span class="ar">دار الضيافة</span></h1>'
             '<span>Quand les hôtels sont pleins, une vraie maison marocaine vous ouvre sa porte.</span></div></div>',
             unsafe_allow_html=True)
 role = st.radio("Je suis :", ["🧳 Voyageur", "🏡 Famille Dar Diyafa (hôte)"], horizontal=True)
@@ -58,6 +113,7 @@ if "messages" not in st.session_state or st.session_state.get("role") != role:
     st.session_state.role = role
     st.session_state.history = []
     st.session_state.interests = []          # mémoire des goûts de Rafiq
+    st.session_state.current_agent = None    # la conversation reprend avec le dernier agent
     st.session_state.messages = [{"role": "assistant", "agent": "Agent Hôte Darija" if is_host else "Orchestrateur",
         "content": "مرحبا بيك ! Je vous aide à gérer votre maison et vos voyageurs, en Darija." if is_host
                    else "Marhba bikoum ! Je trouve une maison marocaine vérifiée et je traduis vos échanges."}]
@@ -77,12 +133,12 @@ with agent_col:
         guest = st.text_input("Prénom", value="Lucía")
     demo = None
     for label, (p, text) in (DEMOS_HOTE if is_host else DEMOS_VOY).items():
-        if st.button(label, use_container_width=True):
+        if st.button(label, width="stretch"):
             demo = (p, text)
     chat_box = st.container(height=430)
     with st.form("chat", clear_on_submit=True):
         typed = st.text_input("Message", placeholder="FR, EN, ES, Darija…", label_visibility="collapsed")
-        sent = st.form_submit_button("Envoyer", use_container_width=True)
+        sent = st.form_submit_button("Envoyer", width="stretch")
     audio = st.audio_input("🎙 Parlez à Rafiq (FR, ES, EN, Darija)")
     user_msg, user_prof = (demo[1], demo[0]) if demo else ((typed, profile) if sent and typed else (None, profile))
     from_voice = False
@@ -98,9 +154,13 @@ with agent_col:
         st.session_state.messages.append({"role": "user", "content": ("🎙 " if from_voice else "") + user_msg})
         with st.spinner("Rafiq réfléchit…"):
             out = run_diyafa_agent(user_msg, user_prof, user_name=guest, history=st.session_state.history,
-                                   interests=st.session_state.interests)
+                                   interests=st.session_state.interests,
+                                   current_agent=None if demo else st.session_state.get("current_agent"))
+        if not out["blocked"]:
+            st.session_state.current_agent = out["agent"]
         st.session_state.history = out["history"]
-        msg = {"role": "assistant", "agent": out["agent"], "content": out["reply"], "blocked": out["blocked"]}
+        msg = {"role": "assistant", "agent": out["agent"], "content": out["reply"], "blocked": out["blocked"],
+               "steps": out.get("steps", [])}
         if voice_on and not out["blocked"]:
             from voice import speak
             try:
@@ -115,6 +175,8 @@ with agent_col:
             with st.chat_message(m["role"]):
                 if m["role"] == "assistant":
                     st.caption(m.get("agent", ""))
+                    if m.get("steps"):
+                        st.caption("🧭 " + " → ".join(m["steps"]))
                 (st.error if m.get("blocked") else st.markdown)(m["content"])
                 if m.get("audio"):
                     st.audio(m["audio"], format="audio/mp3", autoplay=(m is st.session_state.messages[-1]))
@@ -156,11 +218,18 @@ with main:
                            "l'alerte apparaît ici.)")
         st.subheader("Où sont les maisons")
         st.map(view, latitude="lat", longitude="lon", size=120, color="#b3122e")
-        st.subheader("Maisons Dar Diyafa")
-        st.dataframe(view[["name", "city", "district", "category", "price", "km", "rooms_free", "packs"]],
-                     hide_index=True, use_container_width=True)
+        st.subheader(f"Maisons Dar Diyafa · {len(view)} vérifiées")
+        cols = st.columns(3)
+        for i, (_, d) in enumerate(dars.loc[view.index].sort_values("km").iterrows()):
+            cols[i % 3].markdown(dar_card(d), unsafe_allow_html=True)
         st.subheader("Mes réservations & packs culturels")
-        st.dataframe(bk, hide_index=True, use_container_width=True)
+        if len(bk):
+            show = bk.copy(); show["packs"] = show["packs"].apply(lambda s: ", ".join(json.loads(s)))
+            st.dataframe(show.rename(columns={"guest": "Voyageur", "maison": "Maison", "ville": "Ville", "checkin": "Arrivée",
+                         "nights": "Nuits", "packs": "Packs", "total": "Total (DH)", "status": "Statut"}).drop(columns=["id"]),
+                         hide_index=True, width="stretch")
+        else:
+            st.caption("Pas encore de réservation : demandez à Rafiq (bouton ① à droite).")
         with st.expander("🔒 Démo anti-double réservation (le problème d'Airbnb)"):
             st.write("Deux voyageuses cliquent **en même temps** sur la dernière chambre de Dar Zineb.")
             if st.button("Lancer la démo"):

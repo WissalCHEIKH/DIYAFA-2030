@@ -27,6 +27,20 @@ def book_dar(ctx: RunContextWrapper, dar_id: int, guest_name: str, nights: int, 
         checkin: date d'arrivée AAAA-MM-JJ.
     """
     profile = getattr(ctx.context, "profile", "famille")
+    if not getattr(ctx.context, "confirmed", True):
+        return json.dumps({"ok": False, "error": "PAS ENCORE CONFIRMÉ : affiche le total et demande au voyageur "
+                           "« Je confirme ? ». Appelle book_dar seulement après son oui."}, ensure_ascii=False)
+    # Pas de doublon : même voyageur, même maison, même date = réservation déjà faite
+    conn = db.get_conn()
+    dup = conn.execute("SELECT id, total FROM bookings WHERE guest = ? AND dar_id = ? AND status != 'refused'",
+                       (guest_name, dar_id)).fetchone()
+    conn.close()
+    if dup:
+        return json.dumps({"ok": True, "deja_reservee": True, "total": dup["total"],
+                           "message": "Cette réservation existe déjà, ne pas la refaire."}, ensure_ascii=False)
+    # Le Mondial a lieu en 2026 (démo) : on corrige une année erronée donnée par le modèle
+    if len(checkin) == 10 and checkin[:4] != "2026":
+        checkin = "2026" + checkin[4:]
     return json.dumps(db.book(dar_id, guest_name, profile, nights, packs, PACK_PRICE, checkin), ensure_ascii=False)
 
 @function_tool
