@@ -88,13 +88,6 @@ uvicorn api:app --reload        # API REST (doc auto : http://127.0.0.1:8000/doc
 | `api.py` | API REST FastAPI (maisons, réservations, veille, notifications, chat) pour une future app mobile / WhatsApp |
 | `tests/` | tests automatiques sans API (pytest) |
 
-## Scénarios de démo (résumé)
-1. **Lucía (voyageuse, ES)** : goûts → 2 maisons libres avec explication → packs et total → réservation en une transaction → coutumes en espagnol.
-2. **Khadija (hôte, Darija)** : inscription écrite ou dictée → extraction + prix juste → publication traduite FR/EN/ES → tableau de bord, accepter / refuser.
-3. **Garde-fous** : homme vers maison 100 % Femmes bloqué · prix 4 000 DH bloqué · dernière chambre jamais vendue deux fois.
-
-Détail étape par étape : [docs/DEMO.md](docs/DEMO.md)
-
 ## Personnaliser
 - Prompts des agents : `agents_logic.py`, `host_agent.py`, `translator_agent.py`
 - Garde-fous et plafond de prix : `guardrails.py` (`PRICE_CAP`)
