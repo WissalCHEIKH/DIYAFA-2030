@@ -1,5 +1,8 @@
 openai-agents
+openai
 streamlit>=1.40
 pandas
 python-dotenv
-openai
+fastapi
+uvicorn
+pytest

@@ -2,3 +2,5 @@
 diyafa.db
 __pycache__/
 .venv/
+.pytest_cache/
+test_rafiq.mp3
