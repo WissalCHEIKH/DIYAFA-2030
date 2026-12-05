@@ -1,0 +1,12 @@
+[
+ {"name":"Dar Lalla Khadija","host":"Khadija et sa fille","city":"Casablanca","district":"Maârif","category":"100% Femmes","price":420,"km":1.4,"rooms_free":2,"packs":["Repas maison","Visite souk","Hammam"],"rules":"Foyer de femmes, calme après 23h","languages":"FR, Darija, ES"},
+ {"name":"Dar Zineb","host":"Zineb et sa mère","city":"Casablanca","district":"Oasis","category":"100% Femmes","price":380,"km":2.6,"rooms_free":1,"packs":["Repas maison","Atelier cuisine"],"rules":"Pas d'invités le soir","languages":"FR, Darija, EN"},
+ {"name":"Dar Bennani","host":"Karim et Salwa","city":"Casablanca","district":"Californie","category":"Famille","price":480,"km":3.1,"rooms_free":2,"packs":["Repas maison","Mosquée Hassan II"],"rules":"Famille avec enfants","languages":"FR, AR, EN"},
+ {"name":"Dar Si Ahmed","host":"Ahmed et son fils","city":"Casablanca","district":"Bourgogne","category":"100% Hommes","price":350,"km":2.2,"rooms_free":3,"packs":["Visite souk","Match au café"],"rules":"Pas d'alcool","languages":"FR, Darija, EN"},
+ {"name":"Dar Oudaya","host":"Famille Alaoui","city":"Rabat","district":"Oudayas","category":"Famille","price":520,"km":4.0,"rooms_free":2,"packs":["Repas maison","Visite médina"],"rules":"Calme après 23h","languages":"FR, ES, EN"},
+ {"name":"Dar Nour","host":"Nour et ses sœurs","city":"Rabat","district":"Agdal","category":"100% Femmes","price":400,"km":2.9,"rooms_free":1,"packs":["Hammam","Repas maison"],"rules":"Voyageuses seules bienvenues","languages":"FR, EN"},
+ {"name":"Riad Yasmine","host":"Famille Tazi","city":"Marrakech","district":"Médina","category":"Famille","price":560,"km":5.5,"rooms_free":2,"packs":["Hammam","Visite souk","Repas maison"],"rules":"Dîner marocain en famille","languages":"FR, EN, ES"},
+ {"name":"Dar Moulay","host":"Moulay Hassan","city":"Marrakech","district":"Guéliz","category":"100% Hommes","price":390,"km":3.4,"rooms_free":2,"packs":["Visite souk","Repas maison"],"rules":"Thé d'accueil, pas d'alcool","languages":"FR, Darija"},
+ {"name":"Dar Fassia","host":"Lalla Amina","city":"Fès","district":"Batha","category":"100% Femmes","price":360,"km":3.8,"rooms_free":2,"packs":["Visite médina","Atelier broderie","Repas maison"],"rules":"Couscous du vendredi","languages":"FR, Darija, EN"},
+ {"name":"Dar Chraibi","host":"Famille Chraibi","city":"Fès","district":"Ville nouvelle","category":"Famille","price":410,"km":2.7,"rooms_free":3,"packs":["Repas maison","Mosquée"],"rules":"Petit-déjeuner msemen","languages":"FR, AR"}
+]
