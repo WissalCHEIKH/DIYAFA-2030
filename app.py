@@ -58,9 +58,10 @@ st.markdown("""<style>
 .rafiq-bubble.agent { float:left; }
 .rafiq-bubble .agent-name { display:block; color:#cbb99f; font-size:11px; margin-bottom:4px; }
 .rafiq-bubble .fr-note { display:block; color:#b7a795; font-size:11px; margin-top:7px; }
-div[data-testid="stTextInput"] input { min-height:54px; border-radius:15px!important; font-size:15px!important; padding:0 14px!important; }
+div[data-testid="stTextInput"] input { min-height:54px; border-radius:20px!important; border:1px solid #c8102e!important; font-size:15px!important; padding:0 20px!important; }
 div[data-testid="stAudioInput"] { min-height:54px; }
 div[data-testid="stAudioInput"] button { min-height:54px!important; min-width:58px!important; border-radius:15px!important; border-color:#6b5140!important; }
+.st-key-send_traveler button, .st-key-send_host button { width:54px!important; min-width:54px!important; height:54px!important; min-height:54px!important; padding:0!important; border-radius:50%!important; font-size:22px!important; line-height:1!important; }
 .photo { position:relative; }
 .photo .dar-image { display:block; width:100%; height:100%; object-fit:cover; }
 </style>""", unsafe_allow_html=True)
@@ -187,7 +188,7 @@ const end = window.parent.document.getElementById("rafiq-chat-end");
 if (end) { let parent = end.parentElement; while (parent && parent.scrollHeight <= parent.clientHeight) parent = parent.parentElement; if (parent) parent.scrollTop = parent.scrollHeight; }
 </script>""", height=0)
     st.markdown('<div class="rafiq-composer">', unsafe_allow_html=True)
-    text_col, mic_col, send_col = st.columns([4.7, 1.25, 1.75])
+    text_col, mic_col, send_col = st.columns([5.2, 1.15, .8])
     with text_col:
         st.text_input("Message à Rafiq", placeholder="Écrivez à Rafiq…", label_visibility="collapsed",
                       key="composer_"+space, on_change=queue_text, args=(space,))
@@ -195,7 +196,7 @@ if (end) { let parent = end.parentElement; while (parent && parent.scrollHeight 
         audio_key = "audio_"+space+"_"+str(st.session_state.audio_nonce[chat_key])
         st.audio_input("Micro", label_visibility="collapsed", key=audio_key, on_change=queue_audio, args=(space,))
     with send_col:
-        if st.button("Envoyer", key="send_"+space, use_container_width=True):
+        if st.button("↑", key="send_"+space, help="Envoyer le message"):
             queue_text(space)
     st.markdown("</div>", unsafe_allow_html=True)
     pending_audio = st.session_state.pending_audio.pop(space, None)
