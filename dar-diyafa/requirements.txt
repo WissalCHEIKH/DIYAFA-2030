@@ -1,0 +1,5 @@
+openai-agents
+streamlit>=1.40
+pandas
+python-dotenv
+openai
