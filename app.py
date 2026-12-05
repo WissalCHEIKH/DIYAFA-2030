@@ -59,8 +59,9 @@ st.markdown("""<style>
 .rafiq-bubble .agent-name { display:block; color:#cbb99f; font-size:11px; margin-bottom:4px; }
 .rafiq-bubble .fr-note { display:block; color:#b7a795; font-size:11px; margin-top:7px; }
 div[data-testid="stTextInput"] input { min-height:58px; border-radius:20px!important; border:1px solid #c8102e!important; font-size:15px!important; padding:0 20px!important; }
-div[data-testid="stAudioInput"] { min-height:58px; }
+div[data-testid="stAudioInput"] { min-height:58px; position:relative; }
 div[data-testid="stAudioInput"] button { min-height:58px!important; min-width:58px!important; border-radius:15px!important; border-color:#c8102e!important; }
+div[data-testid="stAudioInput"]::after { content:"🎙"; position:absolute; inset:0; display:grid; place-items:center; color:#c81035; font-size:25px; pointer-events:none; z-index:5; }
 .st-key-send_traveler button, .st-key-send_host button { width:58px!important; min-width:58px!important; height:58px!important; min-height:58px!important; padding:0!important; border-radius:50%!important; font-size:24px!important; line-height:1!important; background:#c81035!important; color:#fff!important; border-color:#c81035!important; }
 .photo { position:relative; }
 .photo .dar-image { display:block; width:100%; height:100%; object-fit:cover; }
