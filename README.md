@@ -4,6 +4,8 @@
 
 **Codex AI Hackathon · AI WEEK 2026 · GDG on Campus ENSA Berrechid · Track Hospitality**
 
+🎬 **Démo vidéo :** [Voir la démo sur Google Drive](https://drive.google.com/drive/folders/15nSzySCbfYWrSjloB7mbUPR2EdkNOdoq?usp=sharing)
+
 DAR DIYAFA met en relation des voyageurs (supporters de la Coupe du monde 2030, touristes) avec des **familles marocaines vérifiées** qui accueillent chez elles, quand les hôtels sont complets. Des **agents OpenAI** guident chaque personne dans sa langue (Darija, français, anglais, espagnol), à l'écrit ou à la voix.
 
 ## Le problème
