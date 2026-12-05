@@ -1,4 +1,9 @@
 # test_scenes.py  (lancer : python test_scenes.py)
+import os
+if os.path.exists("diyafa.db"):
+    os.remove("diyafa.db")          # on repart d'une base propre à chaque série de tests
+import database as db
+db.init_db()
 from agents_logic import run_diyafa_agent
 SCENES = [
  ("femme", "Hotel completo en Casa. Busco una Dar 100% mujeres cerca del estadio con comida casera "

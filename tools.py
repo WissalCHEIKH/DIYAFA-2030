@@ -60,3 +60,19 @@ def match_dar(ctx: RunContextWrapper, interests: list[str]) -> str:
             if i not in mem: mem.append(i)
         interests = mem
     return json.dumps(db.match_dars(profile, interests), ensure_ascii=False)
+
+
+@function_tool
+def watch_for_me(ctx: RunContextWrapper, city: str, budget: int, interests: list[str], lang: str = "fr") -> str:
+    """Rafiq reste en veille pour ce voyageur (comme un agent toujours actif) : il garde ses goûts
+    en mémoire et le prévient si une meilleure maison se libère ou est publiée.
+    Args:
+        city: ville souhaitée ("" si peu importe).
+        budget: budget max par nuit en DH.
+        interests: goûts en français, ex. ["cuisine", "foot", "calme"].
+        lang: langue du voyageur ("fr", "es", "en").
+    """
+    profile = getattr(ctx.context, "profile", "famille")
+    guest = getattr(ctx.context, "name", "Invité")
+    created = db.save_watch(guest, profile, interests, city, min(budget, PRICE_CAP), lang)
+    return json.dumps({"ok": True, "veille": "active", "notifications_creees": created}, ensure_ascii=False)

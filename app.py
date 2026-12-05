@@ -71,8 +71,10 @@ with agent_col:
     voice_on = st.toggle("🔊 Rafiq répond à voix haute", value=False)
     if is_host:
         profile = "hote"
+        guest = "Khadija"
     else:
         profile = st.selectbox("Profil", ["femme", "homme", "famille"], format_func=PROFILS.get)
+        guest = st.text_input("Prénom", value="Lucía")
     demo = None
     for label, (p, text) in (DEMOS_HOTE if is_host else DEMOS_VOY).items():
         if st.button(label, use_container_width=True):
@@ -95,7 +97,7 @@ with agent_col:
     if user_msg:
         st.session_state.messages.append({"role": "user", "content": ("🎙 " if from_voice else "") + user_msg})
         with st.spinner("Rafiq réfléchit…"):
-            out = run_diyafa_agent(user_msg, user_prof, history=st.session_state.history,
+            out = run_diyafa_agent(user_msg, user_prof, user_name=guest, history=st.session_state.history,
                                    interests=st.session_state.interests)
         st.session_state.history = out["history"]
         msg = {"role": "assistant", "agent": out["agent"], "content": out["reply"], "blocked": out["blocked"]}
@@ -133,6 +135,27 @@ with main:
         if city != "Toutes": view = view[view["city"] == city]
         if cat != "Toutes": view = view[view["category"] == cat]
         view["packs"] = view["packs"].apply(lambda s: ", ".join(json.loads(s)))
+        # ---- Rafiq toujours actif (inspiré des "dots" d'OpenAI) ----
+        with st.container(border=True):
+            st.markdown("##### 🔔 Rafiq veille pour vous")
+            st.caption("Rafiq garde vos goûts en mémoire et vous prévient tout seul si une Dar qui vous "
+                       "ressemble est publiée ou se libère, même quand vous ne lui parlez pas.")
+            w1, w2, w3 = st.columns([2, 1, 1])
+            goûts = w1.multiselect("Mes goûts", ["cuisine", "foot", "calme", "hammam", "souk", "médina",
+                                   "artisanat", "mer", "espagnol", "anglais"], default=["cuisine", "calme", "espagnol"])
+            w_city = w2.selectbox("Ville", ["Casablanca", "Rabat", "Marrakech", "Fès"])
+            w_budget = w3.number_input("Budget (DH)", value=500, step=50, max_value=600)
+            if st.button("Activer la veille de Rafiq"):
+                known = db.save_watch(guest, profile, goûts, w_city, int(w_budget), "fr")
+                st.success("Veille active ✅ Maisons déjà connues : " + (", ".join(known) or "aucune pour l'instant"))
+            notes = db.list_notifications(guest)
+            for n in notes:
+                st.info(n["message"])
+            if not notes:
+                st.caption("Aucune alerte pour l'instant. (Côté hôte, publiez une maison qui vous correspond : "
+                           "l'alerte apparaît ici.)")
+        st.subheader("Où sont les maisons")
+        st.map(view, latitude="lat", longitude="lon", size=120, color="#b3122e")
         st.subheader("Maisons Dar Diyafa")
         st.dataframe(view[["name", "city", "district", "category", "price", "km", "rooms_free", "packs"]],
                      hide_index=True, use_container_width=True)
@@ -156,6 +179,10 @@ with main:
         me = dars[dars["name"] == MY_DAR].iloc[0]
         mine = bk[bk["maison"] == MY_DAR]
         st.subheader(f"Espace hôte · {MY_DAR} ({me['district']}, {me['city']})")
+        with st.container(border=True):
+            st.markdown("##### ☀️ À faire aujourd'hui · préparé par Rafiq")
+            for line in db.host_brief(MY_DAR):
+                st.write(line)
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Voyageurs", int((mine["status"] != "refused").sum()) if len(mine) else 0)
         c2.metric("Revenus", f"{int(mine[mine['status'] != 'refused']['total'].sum()) if len(mine) else 0} DH")

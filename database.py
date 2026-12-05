@@ -18,6 +18,13 @@ def init_db():
         guest TEXT, profile TEXT, dar_id INTEGER, nights INTEGER, packs TEXT, total INTEGER,
         checkin TEXT, checkout TEXT, status TEXT DEFAULT 'pending',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
+    # Rafiq toujours actif (comme les "dots" d'OpenAI) : il garde les goûts en mémoire et veille
+    c.execute("""CREATE TABLE IF NOT EXISTS watches(id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guest TEXT, profile TEXT, interests TEXT, city TEXT, budget INTEGER, lang TEXT,
+        active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS notifications(id INTEGER PRIMARY KEY AUTOINCREMENT,
+        guest TEXT, dar_id INTEGER, score INTEGER, message TEXT, seen INTEGER DEFAULT 0,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
     if c.execute("SELECT COUNT(*) FROM dars").fetchone()[0] == 0:
         with open("seed_data.json", encoding="utf-8") as f:
             for d in json.load(f):
@@ -31,8 +38,11 @@ def add_dar(name, host, city, district, category, price, km, rooms_free, packs, 
         packs,rules,languages) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
         (name, host, city, district, category, price, km, rooms_free,
          json.dumps(packs, ensure_ascii=False), rules, languages))
-    if own: conn.commit(); conn.close()
-    return cur.lastrowid
+    new_id = cur.lastrowid
+    if own:
+        conn.commit(); conn.close()
+        check_watches(new_id)          # une nouvelle maison : Rafiq prévient les voyageurs concernés
+    return new_id
 
 def search_dars(city, category, max_price=600):
     conn = get_conn()
@@ -90,7 +100,10 @@ def decide_booking(booking_id, accept: bool):
     conn.execute("UPDATE bookings SET status = ? WHERE id = ?", ("accepted" if accept else "refused", booking_id))
     if not accept:
         conn.execute("UPDATE dars SET rooms_free = rooms_free + 1 WHERE id = ?", (b["dar_id"],))
-    conn.commit(); conn.close(); return True
+    conn.commit(); conn.close()
+    if not accept:
+        check_watches(b["dar_id"])     # une chambre se libère : Rafiq prévient
+    return True
 
 # Mots-clés -> centres d'intérêt (pour l'Agent Match)
 INTEREST_WORDS = {
@@ -135,14 +148,95 @@ def update_price(dar_id, price):
     conn.execute("UPDATE dars SET price = ? WHERE id = ?", (price, dar_id))
     conn.commit(); conn.close()
 
+# Coordonnées approximatives des quartiers (pour la carte)
+DISTRICT_COORDS = {
+    "Maârif": (33.5850, -7.6330), "Oasis": (33.5560, -7.6390), "Californie": (33.5390, -7.6200),
+    "Bourgogne": (33.5960, -7.6420), "Oudayas": (34.0310, -6.8370), "Agdal": (33.9990, -6.8510),
+    "Médina": (31.6300, -7.9890), "Guéliz": (31.6370, -8.0090), "Batha": (34.0610, -4.9830),
+    "Ville nouvelle": (34.0330, -5.0000),
+}
+CITY_COORDS = {"Casablanca": (33.5731, -7.5898), "Rabat": (34.0209, -6.8416),
+               "Marrakech": (31.6295, -7.9811), "Fès": (34.0331, -5.0003)}
+
 def list_dars():
-    conn = get_conn(); df = pd.read_sql("SELECT * FROM dars", conn); conn.close(); return df
+    conn = get_conn(); df = pd.read_sql("SELECT * FROM dars", conn); conn.close()
+    pos = [DISTRICT_COORDS.get(d, CITY_COORDS.get(c, (33.57, -7.59))) for d, c in zip(df["district"], df["city"])]
+    df["lat"] = [p[0] for p in pos]; df["lon"] = [p[1] for p in pos]
+    return df
 
 def list_bookings():
     conn = get_conn()
     df = pd.read_sql("""SELECT b.id, b.guest, d.name AS maison, d.city AS ville, b.checkin, b.nights, b.packs, b.total, b.status
         FROM bookings b JOIN dars d ON d.id = b.dar_id ORDER BY b.id DESC""", conn)
     conn.close(); return df
+
+# ---------- Rafiq toujours actif : mémoire + veille + notifications ----------
+def save_watch(guest, profile, interests, city="", budget=600, lang="fr"):
+    """Enregistre (ou met à jour) ce que le voyageur aime : Rafiq s'en souviendra."""
+    conn = get_conn()
+    conn.execute("UPDATE watches SET active = 0 WHERE guest = ?", (guest,))
+    conn.execute("""INSERT INTO watches(guest,profile,interests,city,budget,lang) VALUES (?,?,?,?,?,?)""",
+                 (guest, profile, json.dumps(interests, ensure_ascii=False), city, budget, lang))
+    conn.commit(); conn.close()
+    return check_watches(silent=True)   # maisons déjà connues : on les mémorise sans notifier
+
+MSG = {
+    "fr": "🔔 {guest}, une Dar qui vous ressemble vient de se libérer : {name} ({city}), {price} DH, {score} % pour vous ({why}).",
+    "es": "🔔 {guest}, acaba de liberarse una Dar hecha para ti: {name} ({city}), {price} DH, {score} % para ti ({why}).",
+    "en": "🔔 {guest}, a Dar that fits you just opened up: {name} ({city}), {price} DH, {score}% match ({why}).",
+}
+
+def check_watches(dar_id=None, threshold=74, silent=False):
+    """Compare chaque veille active aux maisons libres. Crée une notification par nouvelle bonne maison."""
+    conn = get_conn()
+    watches = [dict(w) for w in conn.execute("SELECT * FROM watches WHERE active = 1")]
+    conn.close()
+    created = []
+    for w in watches:
+        for m in match_dars(w["profile"], json.loads(w["interests"]), w["budget"] or 600):
+            if dar_id is not None and m["id"] != dar_id: continue
+            if w["city"] and m["city"] != w["city"]: continue
+            if m["score"] < threshold: continue
+            conn = get_conn()
+            seen = conn.execute("SELECT 1 FROM notifications WHERE guest = ? AND dar_id = ?",
+                                (w["guest"], m["id"])).fetchone()
+            if not seen:
+                text = MSG.get(w["lang"], MSG["fr"]).format(guest=w["guest"], name=m["name"], city=m["city"],
+                        price=m["price"], score=m["score"], why=", ".join(m["pourquoi"]) or "proche du stade")
+                conn.execute("INSERT INTO notifications(guest,dar_id,score,message,seen) VALUES (?,?,?,?,?)",
+                             (w["guest"], m["id"], m["score"], "" if silent else text, 2 if silent else 0))
+                conn.commit(); created.append(f"{m['name']} ({m['score']} %)" if silent else text)
+            conn.close()
+    return created
+
+def list_notifications(guest):
+    conn = get_conn()
+    rows = [dict(r) for r in conn.execute(
+        "SELECT * FROM notifications WHERE guest = ? AND message != '' ORDER BY id DESC LIMIT 10", (guest,))]
+    conn.close(); return rows
+
+def host_brief(dar_name):
+    """« À faire aujourd'hui » pour la famille hôte : Rafiq prépare sa journée."""
+    conn = get_conn()
+    d = conn.execute("SELECT * FROM dars WHERE name = ?", (dar_name,)).fetchone()
+    if d is None:
+        conn.close(); return []
+    rows = [dict(r) for r in conn.execute("SELECT * FROM bookings WHERE dar_id = ? ORDER BY checkin", (d["id"],))]
+    conn.close()
+    todo = []
+    pending = [b for b in rows if b["status"] == "pending"]
+    if pending:
+        todo.append(f"📩 {len(pending)} demande(s) à accepter ou refuser : " + ", ".join(b["guest"] for b in pending))
+    for b in rows:
+        if b["status"] != "refused":
+            packs = json.loads(b["packs"])
+            todo.append(f"🫖 Préparer l'arrivée de {b['guest']} le {b['checkin']} ({b['nights']} nuits)"
+                        + (f" · packs : {', '.join(packs)}" if packs else ""))
+    if d["price"] > 550:
+        todo.append("⚖️ Votre prix est proche du plafond (600 DH) : un prix juste attire plus de voyageurs.")
+    if d["rooms_free"] > 0:
+        todo.append(f"🛏️ {d['rooms_free']} chambre(s) encore libre(s) ce soir de match.")
+    return todo or ["✅ Rien d'urgent aujourd'hui. Rafiq vous prévient dès qu'une demande arrive."]
 
 if __name__ == "__main__":
     init_db(); print(list_dars()[["name","city","category","price"]])
