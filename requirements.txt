@@ -5,4 +5,4 @@ pandas
 python-dotenv
 fastapi
 uvicorn
-pytest
+pytest>=8,<9
